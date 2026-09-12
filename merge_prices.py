@@ -77,3 +77,18 @@ print(merged["sell_price"].isna().sum())
 
 print("\nPercentage missing:")
 print(round(merged["sell_price"].isna().mean() * 100, 2), "%")
+
+missing_price_with_sales = merged[
+    (merged["sell_price"].isna()) &
+    (merged["units_sold"] > 0)
+]
+
+print("\nRows with sales but missing price:")
+print(len(missing_price_with_sales))
+
+print("\nExample rows:")
+print(
+    missing_price_with_sales[
+        ["date", "item_id", "store_id", "units_sold", "sell_price"]
+    ].head(20)
+)
