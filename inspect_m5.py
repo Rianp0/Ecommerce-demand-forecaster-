@@ -21,7 +21,7 @@ prices = pd.read_csv(PRICES_FILE, nrows=1000)
 
 
 
-#INSPECT DATA
+#inspect data
 
 
 print("\n--- SALES ---")
