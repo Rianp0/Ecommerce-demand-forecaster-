@@ -92,3 +92,10 @@ print(
         ["date", "item_id", "store_id", "units_sold", "sell_price"]
     ].head(20)
 )
+
+# Remove periods before a product was available for sale
+merged = merged.dropna(subset=["sell_price"]).copy()
+
+print("\nAfter removing unavailable product periods:")
+print("Shape:", merged.shape)
+print("Missing prices:", merged["sell_price"].isna().sum())
