@@ -21,7 +21,7 @@ id_columns = [
 
 day_columns = [col for col in sales.columns if col.startswith("d_")]
 
-# Reshape sales
+#Reshape sales
 df = sales.melt(
     id_vars=id_columns,
     value_vars=day_columns,
@@ -29,7 +29,7 @@ df = sales.melt(
     value_name="units_sold"
 )
 
-# Merge calendar
+#Merge calendar
 df = df.merge(
     calendar[
         [
@@ -47,22 +47,22 @@ df = df.merge(
 
 df["date"] = pd.to_datetime(df["date"])
 
-# Merge prices
+#Merge prices
 df = df.merge(
     prices,
     on=["store_id", "item_id", "wm_yr_wk"],
     how="left"
 )
 
-# Remove periods where product was not available
+#Remove periods where product was not available
 df = df.dropna(subset=["sell_price"]).copy()
 
-# Sort correctly before creating time-series features
+#Sort correctly before creating time-series features
 df = df.sort_values(
     ["store_id", "item_id", "date"]
 ).reset_index(drop=True)
 
-# Previous sales values
+#Previous sales values
 df["lag_1"] = df.groupby(
     ["store_id", "item_id"]
 )["units_sold"].shift(1)
@@ -79,7 +79,7 @@ df["lag_28"] = df.groupby(
     ["store_id", "item_id"]
 )["units_sold"].shift(28)
 
-# Rolling averages
+#Rolling averages
 df["rolling_mean_7"] = (
     df.groupby(["store_id", "item_id"])["units_sold"]
     .transform(lambda x: x.shift(1).rolling(7).mean())
@@ -89,13 +89,22 @@ df["rolling_mean_28"] = (
     df.groupby(["store_id", "item_id"])["units_sold"]
     .transform(lambda x: x.shift(1).rolling(28).mean())
 )
+df["rolling_std_7"] = (
+    df.groupby(["store_id", "item_id"])["units_sold"]
+    .transform(lambda x: x.shift(1).rolling(7).std())
+)
 
-# Calendar features
+df["rolling_std_28"] = (
+    df.groupby(["store_id", "item_id"])["units_sold"]
+    .transform(lambda x: x.shift(1).rolling(28).std())
+)
+
+#Calendar features
 df["day_of_week"] = df["date"].dt.dayofweek
 df["day_of_month"] = df["date"].dt.day
 df["week_of_year"] = df["date"].dt.isocalendar().week.astype(int)
 
-# Price change from previous available week/day
+#Price change from previous available week/day
 df["price_change"] = (
     df.groupby(["store_id", "item_id"])["sell_price"]
     .pct_change(fill_method=None)
